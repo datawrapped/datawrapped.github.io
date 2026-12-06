@@ -42,12 +42,16 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 .brand{position:absolute;top:24px;left:max(16px,env(safe-area-inset-left,0px));z-index:40;display:flex;align-items:flex-end;gap:2px;font:700 11px var(--mono);letter-spacing:.12em;color:var(--top);transition:color .5s}
 .brand s{display:inline-block;width:3px;background:currentColor;text-decoration:none}
 .brand span{margin-left:6px}
-.sharebtn{position:absolute;top:20px;right:max(14px,env(safe-area-inset-right,0px));z-index:45;display:flex;align-items:center;gap:6px;border:0;cursor:pointer;
+.sharebtn{position:static;display:flex;align-items:center;gap:6px;border:0;cursor:pointer;
   background:var(--top);color:var(--topOn);font:800 13px var(--display);padding:8px 13px 8px 11px;border-radius:99px;transition:background .5s,color .5s,transform .2s}
 .sharebtn svg{width:15px;height:15px}
 .sharebtn:active{transform:scale(.94)}
 .sharebtn[hidden]{display:none}
-.fixbtn{right:auto;left:auto;position:absolute;top:20px;right:calc(max(14px,env(safe-area-inset-right,0px)) + 92px);padding:8px 11px;font-size:13px}
+.topbtns{position:absolute;top:20px;right:max(14px,env(safe-area-inset-right,0px));z-index:45;display:flex;gap:6px;align-items:center}
+.fixbtn,.iconbtn{padding:8px 11px;font-size:13px}
+.iconbtn{min-width:36px;justify-content:center}
+.pausepill{position:absolute;z-index:46;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));translate:-50% 0;background:rgba(13,10,18,.82);color:#fff;font:700 12px var(--mono);letter-spacing:.06em;padding:9px 14px;border-radius:99px;white-space:nowrap;pointer-events:none}
+.pausepill[hidden]{display:none}
 .headsup{position:absolute;z-index:46;top:64px;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:flex-start;
   background:#FFF4C2;color:#0d0a12;border-radius:16px;padding:12px 12px 12px 14px;font:600 14px/1.35 var(--display);box-shadow:0 14px 30px -10px rgba(0,0,0,.5);animation:pop .5s cubic-bezier(.3,1.4,.5,1) both}
 .headsup[hidden]{display:none}
@@ -503,10 +507,15 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 <div id="stage">
   <div class="bars" id="bars"></div>
   <div class="brand" aria-hidden="true"><s style="height:4px"></s><s style="height:7px"></s><s style="height:10px"></s><s style="height:13px"></s><span id="brandYr">WRAPPED</span></div>
-  <button class="sharebtn fixbtn" id="fixBtn" hidden aria-label="Numbers look wrong? Help fix them">🛠 Fix</button>
   <div class="headsup" id="headsUp" hidden role="status"><span>⚠️ <b>Heads up:</b> this is read from your network's texts, so some numbers may not be 100% accurate. Spot something off? Tap <b>🛠 Fix</b> to help fix it.</span>
     <span class="hb"><button class="x2" id="headsX" aria-label="Dismiss">×</button></span></div>
+  <div class="topbtns">
+    <button class="sharebtn iconbtn" id="pauseBtn" hidden aria-label="Pause">❚❚</button>
+    <button class="sharebtn iconbtn" id="soundBtn" hidden aria-label="Sound on">🔊</button>
+    <button class="sharebtn fixbtn" id="fixBtn" hidden aria-label="Numbers look wrong? Help fix them">🛠 Fix</button>
   <button class="sharebtn" id="shareBtn" hidden aria-label="Share this card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 9l6-6 6 6M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Share</button>
+  </div>
+  <div class="pausepill" id="pausePill" hidden>❚❚ PAUSED · TAP THE MIDDLE TO PLAY</div>
   <div id="slides"></div>
 
   <div class="sheet fixedsheet" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
@@ -519,6 +528,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
         <button class="btn" id="saveImg">Save image</button>
         <button class="btn ghost" id="copyLink">Copy invite link</button>
         <button class="btn ghost" id="saveAll" style="grid-column:1/-1">Save all</button>
+        <button class="btn ghost" id="saveVideo" style="grid-column:1/-1">🎬 Save as video</button>
       </div>
       <div class="status" id="shareStatus" aria-live="polite"></div>
       <p class="small" id="shareHelp">Saves a story-sized picture. Post it on your WhatsApp Status or Instagram story.</p>
@@ -1237,8 +1247,23 @@ const enter={
   later(()=>d.forEach((x,i)=>{if(i>=keep)setTimeout(()=>x.classList.add('fade'),(d.length-1-i)*25)}),1300)}
 };
 
+/* ---------- sounds ---------- */
+// One rule per moment: the first rule whose card matches and whose condition is true plays when that slide opens.
+// Files live next to the page in sounds/. Add rules here when the audio files arrive.
+const SOUND_RULES=[
+  // {card:'spend', when:()=>D.spend>=100000, src:'sounds/odogwu.mp3'},
+  // {card:'spend', when:()=>D.spend<100000,  src:'sounds/ayenika.mp3'},
+];
+let soundOn=(()=>{try{return localStorage.getItem('dw-sound')!=='0'}catch{return true}})();
+const hasSounds=()=>SOUND_RULES.length>0;
+const soundFor=card=>{const r=SOUND_RULES.find(r=>r.card===card&&(!r.when||r.when()));return r?r.src:null};
+const player=new Audio();player.preload='auto';
+function playFor(i){try{player.pause()}catch{}if(!soundOn||!S[i])return;const src=soundFor(S[i].card);if(!src)return;player.src=src;player.currentTime=0;player.play().catch(()=>{})}
+function setSound(v){soundOn=v;try{localStorage.setItem('dw-sound',v?'1':'0')}catch{}const b=$('soundBtn');b.textContent=v?'🔊':'🔇';b.setAttribute('aria-label',v?'Sound on':'Sound off');if(!v)player.pause();else playFor(cur)}
+
 /* ---------- story engine ---------- */
-let S=[],els=[],fills=[],cur=-1,t0=0,paused=false,pauseStart=0;
+let S=[],els=[],fills=[],cur=-1,t0=0,paused=false,pauseStart=0,stopped=false;
+function setStopped(v){stopped=v;const b=$('pauseBtn');b.textContent=v?'▶':'❚❚';b.setAttribute('aria-label',v?'Play':'Pause');$('pausePill').hidden=!v;if(v)track('paused',true)}
 function build(){
   S=slides();
   $('slides').innerHTML=S.map(s=>`<section class="slide${THEMES[s.theme].shade?' shade':''}" style="${themeVars(s.theme)}"${s.quiz?' data-quiz':''}><div class="bg${FLOW[THEMES[s.theme].style]?' flow':''}"></div>${s.html}</section>`).join('');
@@ -1274,14 +1299,14 @@ function show(i,x,y){
  if(s.hasAttribute('data-quiz')){s.classList.remove('answered');delete s.dataset.done;s.querySelectorAll('.opt').forEach(o=>{o.classList.remove('right','wrong');o.querySelector('span')?.remove()});s.querySelector('.verdict').textContent=''}
  cur=i;fills.forEach((f,j)=>f.style.width=j<cur?'100%':'0');
  const t=THEMES[S[i].theme];stage.style.setProperty('--top',t.top);stage.style.setProperty('--topOn',t.topOn);
- $('shareBtn').hidden=false;$('fixBtn').hidden=!(mine&&DIAG);
+ $('shareBtn').hidden=false;$('pauseBtn').hidden=false;$('soundBtn').hidden=!hasSounds();playFor(i);$('fixBtn').hidden=!(mine&&DIAG);
  s.querySelectorAll('[data-count]').forEach(countUp);
  if(S[i].enter)enter[S[i].enter](s);
  t0=performance.now();
 }
 const sheetOpen=()=>document.querySelector('.sheet.open');
 function frame(n){
- if(!paused&&!sheetOpen()&&$('landing').hidden&&$('headsUp').hidden&&cur>=0){const s=els[cur];let p;
+ if(!paused&&!stopped&&!sheetOpen()&&$('landing').hidden&&$('headsUp').hidden&&cur>=0){const s=els[cur];let p;
   if(s.hasAttribute('data-quiz'))p=s.dataset.done?Math.min(1,(n-s.dataset.done)/2600):0;
   else p=S[cur].dur?(n-t0)/S[cur].dur:0;
   fills[cur].style.width=Math.min(100,p*100)+'%';
@@ -1303,7 +1328,10 @@ stage.addEventListener('pointerup',e=>{
  if(e.target.closest('#headsUp'))return;
  if(e.target.closest('[data-invite]')){track('invite-opened');return openShare('invite')}
  if(e.target.closest('[data-share]'))return openShare('summary');
- if(e.target.closest('button,label,.card')||held>280)return;
+ if(e.target.closest('#pauseBtn')){setStopped(!stopped);t0=performance.now()-(fills[cur]?parseFloat(fills[cur].style.width||0)/100*(S[cur].dur||0):0);return}
+ if(e.target.closest('#soundBtn')){setSound(!soundOn);return}
+ if(e.target.closest('button,label,.card,a')||held>280)return;
+ if(px>=30&&px<=70){setStopped(!stopped);if(!stopped)t0=performance.now()-(parseFloat(fills[cur].style.width||0)/100*(S[cur].dur||0));return}
  show(px<30?cur-1:cur+1,px,py);
 });
 $('shareBtn').addEventListener('click',()=>openShare(S[cur].card));
@@ -1493,7 +1521,7 @@ async function saveFile(name,blob,st){
     catch(e){const code=e&&e.code;st.textContent=code==='declined'?'Not saved.':code==='rate_limited'?'One moment, then try again.':"Saving isn't available here. Press and hold the picture instead.";
       if(['unavailable','host_unavailable','not_granted','capability_disabled','capability_removed'].includes(code))$('saveImg').hidden=$('saveAll').hidden=true}return}
   const file=new File([blob],name,{type:blob.type});
-  if(!inClaude&&name.endsWith('.png')&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  if(!inClaude&&/\.(png|mp4|webm)$/.test(name)&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();st.textContent='Saved. Now post it 🎉'}
 function buildChips(){const list=S.map(s=>[s.card,s.label]);if(LINK)list.push(['invite','Invite']);
   $('cardChips').innerHTML=list.map(([id,l])=>`<button class="chip-b" data-card="${id}" aria-pressed="${id===current}">${esc(l)}</button>`).join('');
@@ -1541,6 +1569,36 @@ $('twinCopy').addEventListener('click',()=>{const u=twinURL(),st=$('twinStatus')
   const fb=()=>{st.textContent='Copy the link above.';const r=document.createRange();r.selectNodeContents($('twinLink'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r)};
   try{navigator.clipboard.writeText(txt).then(()=>st.textContent='Copied! Send it to a friend.',fb)}catch{fb()}});
 if(FRIEND){$('twinBanner').hidden=false;$('twinBannerText').innerHTML=`<b>${esc(FRIEND.name||'A friend')}</b> wants to know if you're data twins. Make your Wrapped below to find out.`;track('twin-link-opened',true)}
+
+/* ---------- video export: every card in order, with the slide sounds, recorded in the browser ---------- */
+async function makeVideo(){const st=$('shareStatus'),btn=$('saveVideo');
+  const cv0=document.createElement('canvas');
+  if(!window.MediaRecorder||!cv0.captureStream){st.textContent="This browser can't make videos. Try Chrome on your phone.";return}
+  const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  const type=types.find(t=>MediaRecorder.isTypeSupported(t))||'';btn.disabled=true;track('video-started');
+  try{const ids=allIds(),imgs=[];
+    for(let i=0;i<ids.length;i++){st.textContent=`Preparing picture ${i+1} of ${ids.length}…`;const c=await cardBlob(ids[i]);const im=new Image();im.src=c.url;await im.decode();imgs.push(im)}
+    const W=720,H=1280;cv0.width=W;cv0.height=H;const x=cv0.getContext('2d'),stream=cv0.captureStream(30);
+    let ac=null,dest=null,bufs={};
+    if(soundOn&&hasSounds()){try{ac=new AudioContext();dest=ac.createMediaStreamDestination();stream.addTrack(dest.stream.getAudioTracks()[0]);
+      for(const id of ids){const src=soundFor(id);if(src&&!bufs[src]){try{bufs[src]=await ac.decodeAudioData(await (await fetch(src)).arrayBuffer())}catch{}}}}catch{ac=null}}
+    const rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:4e6}:{videoBitsPerSecond:4e6}),chunks=[];
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);
+    const SEG=2800,FADE=350,total=imgs.length*SEG;let shown=-1;
+    const paint=(im,z,a)=>{x.globalAlpha=a;const w=W*z,h=H*z;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);x.globalAlpha=1};
+    rec.start(500);const T0=performance.now();
+    await new Promise(res=>{(function draw(){const t=performance.now()-T0,i=Math.min(imgs.length-1,Math.floor(t/SEG)),lt=t-i*SEG;
+      if(i!==shown){shown=i;st.textContent=`Recording ${i+1} of ${imgs.length}… keep this screen open`;
+        const src=soundFor(ids[i]);if(ac&&src&&bufs[src]){const n=ac.createBufferSource();n.buffer=bufs[src];n.connect(dest);n.start()}}
+      x.fillStyle='#000';x.fillRect(0,0,W,H);
+      if(i>0&&lt<FADE){paint(imgs[i-1],1.04,1);paint(imgs[i],1,lt/FADE)}else paint(imgs[i],1+.04*Math.min(1,lt/SEG),1);
+      if(t<total)requestAnimationFrame(draw);else res()})()});
+    rec.stop();await stopped;if(ac)ac.close();
+    const ext=/mp4/.test(type)?'mp4':'webm',blob=new Blob(chunks,{type:type.split(';')[0]||'video/webm'});
+    st.textContent='Saving your video…';track('video-saved');await saveFile(`data-wrapped-${D.year}.${ext}`,blob,st)}
+  catch(e){st.textContent="Couldn't make the video. Try again, and keep this screen open while it records."}
+  finally{btn.disabled=false}}
+$('saveVideo').addEventListener('click',makeVideo);
 
 /* ---------- make yours ---------- */
 let SIMS=1;
