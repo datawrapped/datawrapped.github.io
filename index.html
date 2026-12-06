@@ -471,10 +471,11 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 <div class="sheet fixedsheet" id="fixSheet" role="dialog" aria-modal="true" aria-labelledby="fixTitle">
   <div class="panel">
     <div class="top"><b id="fixTitle">Numbers look wrong? 🛠</b><button class="x" data-close aria-label="Close">×</button></div>
-    <p class="small" style="opacity:1">Every network words its texts differently. This report lists the network texts Data Wrapped didn't understand, so it can learn them. Phone numbers are hidden. Have a look, then copy it and send it to whoever shared Data Wrapped with you.</p>
+    <p class="small" style="opacity:1">Every network words its texts differently. This report lists the network texts Data Wrapped didn't understand, so it can learn them. Phone numbers are hidden. Have a look, then send it straight to Data Wrapped on WhatsApp.</p>
     <textarea id="fixReport" rows="9" spellcheck="false" style="width:100%;font:12px/1.45 var(--mono);padding:12px;border-radius:14px;border:2px solid rgba(246,240,228,.2);background:rgba(246,240,228,.06);color:var(--paper);resize:vertical"></textarea>
     <p class="small">Only texts from your network about data, bundles and loans are included. Delete anything you'd rather not share before copying.</p>
-    <button class="btn" id="fixCopy" style="align-self:stretch;text-align:center">Copy report</button>
+    <a class="btn" id="fixWA" href="#" target="_blank" rel="noopener" style="align-self:stretch;text-align:center;text-decoration:none;background:#25D366;color:#0d0a12">Send to Data Wrapped on WhatsApp</a>
+    <button class="btn ghost" id="fixCopy" style="align-self:stretch;text-align:center">Copy report instead</button>
     <div class="status" id="fixStatus" aria-live="polite"></div>
   </div>
 </div>
@@ -1523,7 +1524,11 @@ function fixReport(){const L=[`DATA WRAPPED REPORT (${D.year})`,`Networks: ${(D.
   d.miss.forEach(m=>L.push(`${m.n}× [${m.net}] ${m.ex}`));L.push('','BUNDLES COUNTED (times × how it was read ← example):');
   if(!d.hit.length)L.push('(none from non-MTN networks)');d.hit.forEach(h=>L.push(`${h.n}× [${h.net}] ${h.extra} ← ${h.ex}`));
   return L.join('\n')}
-function openFix(){$('fixReport').value=fixReport();$('fixStatus').textContent='';openSheet('fixSheet');track('fix-opened')}
+const WA_NUMBER='2348161592613';
+function waLink(){let t=$('fixReport').value;if(t.length>3500)t=t.slice(0,3500)+'\n…(shortened)';return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(t)}`}
+$('fixReport').addEventListener('input',()=>$('fixWA').href=waLink());
+$('fixWA').addEventListener('click',()=>{$('fixWA').href=waLink();track('fix-whatsapp');$('fixStatus').textContent='Opening WhatsApp… tap Send there.'});
+function openFix(){$('fixReport').value=fixReport();$('fixWA').href=waLink();$('fixStatus').textContent='';openSheet('fixSheet');track('fix-opened')}
 $('fixCopy').addEventListener('click',()=>{const st=$('fixStatus'),t=$('fixReport');track('fix-copied');
   const fb=()=>{t.focus();t.select();st.textContent='Selected. Tap Copy on your keyboard menu.'};
   try{navigator.clipboard.writeText(t.value).then(()=>st.textContent='Copied! Paste it in a chat to send it.',fb)}catch{fb()}});
