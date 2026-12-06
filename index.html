@@ -47,6 +47,14 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 .sharebtn svg{width:15px;height:15px}
 .sharebtn:active{transform:scale(.94)}
 .sharebtn[hidden]{display:none}
+.fixbtn{right:auto;left:auto;position:absolute;top:20px;right:calc(max(14px,env(safe-area-inset-right,0px)) + 92px);padding:8px 11px;font-size:13px}
+.headsup{position:absolute;z-index:46;top:64px;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:flex-start;
+  background:#FFF4C2;color:#0d0a12;border-radius:16px;padding:12px 12px 12px 14px;font:600 14px/1.35 var(--display);box-shadow:0 14px 30px -10px rgba(0,0,0,.5);animation:pop .5s cubic-bezier(.3,1.4,.5,1) both}
+.headsup[hidden]{display:none}
+.headsup b{font-weight:800}
+.headsup .hb{display:flex;flex-direction:column;gap:8px;flex:none}
+.headsup button{appearance:none;border:0;cursor:pointer;border-radius:99px;font:800 13px var(--display);padding:7px 11px;background:#0d0a12;color:#FFF4C2;white-space:nowrap}
+.headsup button.x2{background:transparent;color:#0d0a12;font-size:18px;padding:0 4px;line-height:1}
 
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden;color:var(--fg);background:var(--fallback);
   padding:72px max(22px,env(safe-area-inset-right,0px)) 44px max(22px,env(safe-area-inset-left,0px));
@@ -494,6 +502,9 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 <div id="stage">
   <div class="bars" id="bars"></div>
   <div class="brand" aria-hidden="true"><s style="height:4px"></s><s style="height:7px"></s><s style="height:10px"></s><s style="height:13px"></s><span id="brandYr">WRAPPED</span></div>
+  <button class="sharebtn fixbtn" id="fixBtn" hidden aria-label="Numbers look wrong? Help fix them">🛠 Fix</button>
+  <div class="headsup" id="headsUp" hidden role="status"><span>⚠️ <b>Heads up:</b> this is read from your network's texts, so some numbers may not be 100% accurate. Spot something off? Tap <b>🛠 Fix</b> to help fix it.</span>
+    <span class="hb"><button class="x2" id="headsX" aria-label="Dismiss">×</button></span></div>
   <button class="sharebtn" id="shareBtn" hidden aria-label="Share this card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M6 9l6-6 6 6M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Share</button>
   <div id="slides"></div>
 
@@ -1031,7 +1042,7 @@ function slides(){
     <div class="h in" style="--d:.05">Your ${esc(A.line)} line took ${pct}% of your data money.</div>
     <div class="split in" style="--d:.15"><i style="width:${Math.max(12,pct)}%">${pct}%</i><i>${100-pct}%</i></div>
     <div class="duel in" style="--d:.3">${side(A,1)}${side(B,2)}<div class="vs">VS</div></div>`})}
-  const usedPct=D.boughtGB?Math.round(D.usedGB/D.boughtGB*100):0,perGB=D.reported>=7&&D.usedGB?D.spend/D.usedGB:0,cheap=perGB>0&&perGB<200;
+  const usedPct=D.boughtGB?Math.round(D.usedGB/D.boughtGB*100):0;
   const hasUse=D.reported>=7;
   if(hasUse)S.push({theme:'ultraviolet',card:'used',label:'Gigabytes',dur:7000,html:`
     <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1040,7 +1051,7 @@ function slides(){
       <div class="mega in" style="--d:.05;font-size:clamp(96px,30vw,140px)"><span data-count="usedGB" data-dec="1">0</span></div>
       <div class="h in acc" style="--d:.1">gigabytes</div>
       <p class="copy in" style="--d:.25">That's about <b>${N(D.usedGB/3)} hours</b> of HD video, or <b>${(D.avgDayMB/1024).toFixed(1)} GB every day</b> your network reported.</p>
-      ${cheap?`<p class="copy in" style="--d:.4;font-size:15px;opacity:.9">That works out to about <b>₦${N(perGB)} per GB</b>, cheaper than any regular bundle. Some of this data came from gifts, bonuses or data vendors that don't text a price, so your real spend is higher than we can see.</p>`:usedPct?`<span class="chip in" style="--d:.4">${usedPct>100?'You used more than you bought. Bonus data doing overtime.':`You used ${usedPct}% of what you paid for`}</span>`:''}
+      ${usedPct?`<span class="chip in" style="--d:.4">${usedPct>100?'You used more than you bought. Bonus data doing overtime.':`You used ${usedPct}% of what you paid for`}</span>`:''}
     </div>`});
 
   let heat='',i=0;const lastMo=day(D.usage.length-1).mo,mx=D.topDay?D.topDay.mb:-1;
@@ -1189,7 +1200,7 @@ function slides(){
 let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
 const enter={
  spend(s){const r=s.querySelector('#rot'),perDay=D.spend/Math.max(1,D.days);
-  const pg=D.reported>=7&&D.usedGB?D.spend/D.usedGB:0;const conv=[`≈ <b>₦${N(perDay)}</b> every single day`,...(pg>=200?[`≈ <b>₦${N(pg)}</b> for every GB you used`]:[]),`≈ <b>${N(D.spend/1500)} plates</b> of ₦1,500 jollof`,`≈ <b>${(D.spend/77000).toFixed(1)} months</b> of NYSC allowance`,`across <b>${D.buys} bundles</b>`];
+  const conv=[`≈ <b>₦${N(perDay)}</b> every single day`,`≈ <b>${N(D.spend/1500)} plates</b> of ₦1,500 jollof`,`≈ <b>${(D.spend/77000).toFixed(1)} months</b> of NYSC allowance`,`across <b>${D.buys} bundles</b>`];
   r.innerHTML=conv.map(c=>`<div>${c}</div>`).join('');const k=[...r.children];let i=0;k[0].classList.add('show');
   const step=()=>{k[i].classList.replace('show','gone');i=(i+1)%k.length;k[i].classList.remove('gone');k[i].classList.add('show');later(step,1700)};later(step,1900)},
  ranks(s){s.querySelectorAll('.bar i').forEach(b=>{b.style.width=0;later(()=>b.style.width=b.dataset.w+'%',700)})},
@@ -1246,14 +1257,14 @@ function show(i,x,y){
  if(s.hasAttribute('data-quiz')){s.classList.remove('answered');delete s.dataset.done;s.querySelectorAll('.opt').forEach(o=>{o.classList.remove('right','wrong');o.querySelector('span')?.remove()});s.querySelector('.verdict').textContent=''}
  cur=i;fills.forEach((f,j)=>f.style.width=j<cur?'100%':'0');
  const t=THEMES[S[i].theme];stage.style.setProperty('--top',t.top);stage.style.setProperty('--topOn',t.topOn);
- $('shareBtn').hidden=false;
+ $('shareBtn').hidden=false;$('fixBtn').hidden=!(mine&&DIAG);
  s.querySelectorAll('[data-count]').forEach(countUp);
  if(S[i].enter)enter[S[i].enter](s);
  t0=performance.now();
 }
 const sheetOpen=()=>document.querySelector('.sheet.open');
 function frame(n){
- if(!paused&&!sheetOpen()&&$('landing').hidden&&cur>=0){const s=els[cur];let p;
+ if(!paused&&!sheetOpen()&&$('landing').hidden&&$('headsUp').hidden&&cur>=0){const s=els[cur];let p;
   if(s.hasAttribute('data-quiz'))p=s.dataset.done?Math.min(1,(n-s.dataset.done)/2600):0;
   else p=S[cur].dur?(n-t0)/S[cur].dur:0;
   fills[cur].style.width=Math.min(100,p*100)+'%';
@@ -1270,7 +1281,9 @@ stage.addEventListener('pointerup',e=>{
  if(e.target.closest('[data-mine]'))return openSheet('mineSheet');
  if(e.target.closest('[data-home]'))return goHome();
  if(e.target.closest('[data-twin]'))return openTwin();
- if(e.target.closest('[data-fix]'))return openFix();
+ if(e.target.closest('[data-fix],#fixBtn')){$('headsUp').hidden=true;return openFix()}
+ if(e.target.closest('#headsX')){$('headsUp').hidden=true;return}
+ if(e.target.closest('#headsUp'))return;
  if(e.target.closest('[data-invite]')){track('invite-opened');return openShare('invite')}
  if(e.target.closest('[data-share]'))return openShare('summary');
  if(e.target.closest('button,label,.card')||held>280)return;
@@ -1535,7 +1548,7 @@ $('xmlFile').addEventListener('change',e=>readBackup(e.target.files[0],$('mineSt
 $('lFile').addEventListener('change',e=>readBackup(e.target.files[0],$('lStatus'),()=>{e.target.value=''}));
 
 /* ---------- landing ---------- */
-function openStory(i){$('landing').hidden=true;els.forEach(x=>x.classList.remove('on','prev'));cur=-1;show(i);t0=performance.now()}
+function openStory(i){$('landing').hidden=true;$('headsUp').hidden=!(mine&&DIAG);if(mine&&DIAG)track('headsup-shown',true);els.forEach(x=>x.classList.remove('on','prev'));cur=-1;show(i);t0=performance.now()}
 function goHome(){timers.forEach(clearTimeout);$('landing').hidden=false;$('landing').scrollTop=0}
 document.querySelectorAll('#landing [data-invite]').forEach(b=>b.addEventListener('click',()=>{track('invite-opened');openShare('invite')}));
 document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{track('sample-watched');openStory(0)}));
