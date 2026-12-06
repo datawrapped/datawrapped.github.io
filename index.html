@@ -608,7 +608,7 @@ const WrapCore = (() => {
   }
 
   function analyse(msgs) {
-    const buys = [], topit = [], usage = {}, ev = { low: [], out: [], pts: [], beep: [], share: [], air: [], repay: [] }, receipts = [], acts = [], seenTx = new Set();
+    const buys = [], topit = [], usage = {}, ev = { low: [], out: [], pts: [], beep: [], share: [], air: [], repay: [] }, receipts = [], acts = [], seenTx = new Set(), mtnNoPrice = [];
     const subNet = {}, diag = { miss: {}, hit: {} };
     const tmpl = b => b.replace(/\d{7,}/g, '••••').replace(/\d+(?:[.,]\d+)*/g, '#').slice(0, 200);
     const note = (bag, net, b, extra) => { const k = net + '|' + tmpl(b); const o = bag[k] || (bag[k] = { net, n: 0, ex: b.replace(/\d{7,}/g, '••••').slice(0, 300), extra }); o.n++ };
@@ -623,8 +623,11 @@ const WrapCore = (() => {
       const t = lag(ms), L = net + '#' + sub;
       let m;
       if (net === 'MTN') {
-        m = a === '312' && b.match(/(?:Activation|Renewal) of (.+?) (?:at|@)\s?N([\d,.]+)\s.*?successful/);
-        if (m) { buys.push({ t, L, name: norm(m[1]), price: num(m[2]), mb: sizeOf(m[1]), src: 'buy' }); continue }
+        m = b.match(/(?:Activation|Renewal) of (.+?) (?:at|@)\s?N([\d,.]+)\s.*?successful/);
+        if (m && !/fail/i.test(b)) { buys.push({ t, L, name: norm(m[1]), price: num(m[2]), mb: sizeOf(m[1]), src: 'buy' }); continue }
+        // same text without a price (bought from a bank or app): price filled in later from the same plan elsewhere
+        m = b.match(/(?:Activation|Renewal) of (.+?) was successful/);
+        if (m && !/fail|insufficient|gift/i.test(b) && sizeOf(m[1])) { mtnNoPrice.push({ t, L, name: norm(m[1]), mb: sizeOf(m[1]) }); continue }
         if (a === 'MTN Topit') {
           const am = b.match(/Amt: N([\d,.]+)/), bd = b.match(/Bundle: (.*)/);
           if (am && bd) topit.push({ t, L, price: num(am[1]), name: norm(bd[1]) });
@@ -677,9 +680,9 @@ const WrapCore = (() => {
       if (!m && (m = b.match(/data usage on .*?for (\d{4})-(\d\d)-(\d\d) was ([\d.]+)\s?(GB|MB)/i))) m = [m[0], m[3], m[2], m[1], m[4], m[5]];
       if (!m && (m = b.match(/data usage for (\d\d)\/(\d\d)\/(\d{4}):?\s*data used\s*([\d.]+)\s?(GB|MB)/i))) m = [m[0], m[1], m[2], m[3], m[4], m[5]];
       if (m) { const k = `${m[3]}-${m[2]}-${m[1]}`; (usage[k] = usage[k] || {})[L] = Math.round(toMB(m[4], m[5])); continue }
-      if (net === 'MTN' ? (m = b.match(/You have ([\d.]+)MB of [Dd]ata (left|remaining)/)) : (m = b.match(G.low))) { const mm = net === 'MTN' ? m : b.match(/([\d.]+)\s?MB/i); ev.low.push({ t, L, mb: mm && mm[1] ? +mm[1] : null }) }
+      if (net === 'MTN' ? (m = b.match(/You have ([\d.]+)MB of (?:of )?(?:[Dd]ata|Digital Bundle) (left|remaining)/)) : (m = b.match(G.low))) { const mm = net === 'MTN' ? m : b.match(/([\d.]+)\s?MB/i); ev.low.push({ t, L, mb: mm && mm[1] ? +mm[1] : null }) }
       else if (net === 'MTN' ? /used up your data|exhausted one of your|do not have active data left/.test(b) : G.out.test(b)) ev.out.push({ t, L });
-      else if (m = b.match(/You just earned (\d+) points/)) ev.pts.push({ t, L, v: +m[1] });
+      else if (m = b.match(/You just earned ([\d.]+) points/)) ev.pts.push({ t, L, v: +m[1] });
       else if (/Beep/i.test(a) && /successfully dropped/.test(b)) ev.beep.push({ t, L });
       else if (/received [\d.]+\s?(GB|MB) (?:of )?data from|successfully received data on your line/i.test(b)) ev.share.push({ t, L });
       else if (DATAISH.test(b)) note(diag.miss, net, b);
@@ -694,6 +697,19 @@ const WrapCore = (() => {
         buys.push({ t: r.t, L: r.L, name: nm, price: r.price, mb: twin ? twin.mb : 0, src: 'buy' }); note(diag.hit, r.net, r.ex, `${nm} @ ₦${r.price} (receipt only)`) }
     }
     acts.forEach((a, i) => { if (used.has(i)) return; buys.push({ t: a.t, L: a.L, name: a.name, price: a.price, mb: a.mb, src: 'buy' }); note(diag.hit, a.net, a.ex, `${a.name} @ ₦${a.price}${a.price ? '' : ' (no price in text)'}`) });
+    // MTN activations with no price: use what the same plan cost elsewhere in this person's texts (or the bank receipt next to it)
+    const pkey = n => n.toLowerCase().replace(/(\d+)\s?-?\s?days?\b/g, '$1-day').replace(/\bbundle\b/g, 'plan').replace(/\s+/g, ' ').trim();
+    // MTN prices seen in real texts (Activation of … at N…). Only used when this person's own texts have no price for the plan.
+    const REF = { '2gb 2-day plan': 750, '2.5gb 2-day plan': 900, '3.2gb 2-day plan': 1000, '4gb 2-day plan': 1200, '1.5gb 2-day plan': 600, '5gb 2-day plan': 1200, '5.5gb 2-day plan': 1500, '7gb 2-day plan': 1800,
+      '110mb daily plan': 100, '75mb daily plan': 75, '1gb+1.5mins daily plan': 500, '2.5gb daily plan': 750, '6gb weekly plan': 2500, '11gb weekly plan': 3500, '12.5gb monthly plan': 5500, '75gb monthly plan': 18000,
+      '4.5gb smart daily plan': 1000, '6.5gb smart daily plan': 1500 };
+    const priceOf = { ...REF }; buys.forEach(x => { if (x.src === 'buy' && x.price) priceOf[pkey(x.name)] = x.price });
+    for (const x of mtnNoPrice) {
+      const rc = topit.find(r => Math.abs(r.t.ms - x.t.ms) < 9e5);
+      const price = rc ? rc.price : priceOf[pkey(x.name)] || 0;
+      buys.push({ t: x.t, L: x.L, name: x.name, price, mb: x.mb, src: 'buy' });
+      note(diag.hit, 'MTN', x.name + ' was successful', `${x.name} @ ₦${price}${rc ? ' (bank receipt)' : price ? ' (price from your other texts)' : ' (no price found)'}`);
+    }
     for (const x of topit)
       if (!buys.some(y => y.src === 'buy' && Math.abs(y.t.ms - x.t.ms) < 9e5 && y.price === x.price))
         buys.push({ t: x.t, L: x.L, name: x.name, price: x.price, mb: sizeOf(x.name), src: 'buy' });
