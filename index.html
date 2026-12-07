@@ -291,6 +291,33 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 .duelmock span{padding:12px 16px;border-radius:16px;background:#17121f;border:1px solid rgba(255,255,255,.1)}
 .duelmock b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#FECA2B;color:#3d0c01;font-size:14px}
 
+/* backup illustrations, quick mode */
+.mock{border-radius:16px;background:#0d0a12;border:1px solid rgba(255,255,255,.12);padding:10px;display:grid;gap:7px;font:600 13px/1.2 var(--display);color:#f6f0e4}
+.mock .row2{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.06);min-width:0}
+.mock .row2 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock .ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;font-size:13px}
+.mock .tg{margin-left:auto;width:34px;height:20px;border-radius:99px;background:#2DD4A3;position:relative;flex:none}
+.mock .tg::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.mock .tg.off{background:rgba(255,255,255,.22)}.mock .tg.off::after{right:auto;left:2px}
+.mock .pill2{margin-left:auto;font:800 11px var(--display);padding:5px 10px;border-radius:99px;background:#2DD4A3;color:#04140F;flex:none}
+.mock .cta2{background:#EC4899;color:#0d0a12;text-align:center;font-weight:800;border-radius:10px;padding:9px}
+.mock .hl{box-shadow:0 0 0 2px #C9F31D}
+.mock .dim{opacity:.45;text-decoration:line-through}
+.mock small{font:700 10px var(--mono);opacity:.6;letter-spacing:.04em}
+.where{margin-top:16px;background:#17121f;border:1px solid rgba(255,255,255,.08);border-radius:18px}
+.where summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:800;font-size:16px}
+.where summary::-webkit-details-marker{display:none}
+.where ul{padding:0 18px 16px 36px;display:grid;gap:8px;font-size:15px;line-height:1.45;opacity:.9}
+.lstatus .lbtn{margin-top:10px;font-size:14px;padding:10px 16px}
+.qlist{display:grid;gap:16px}
+.qgrp>b{display:block;font-weight:800;font-size:15px;margin-bottom:8px}
+.qchips{display:flex;flex-wrap:wrap;gap:8px}
+.qchip{appearance:none;border:2px solid rgba(246,240,228,.2);background:rgba(246,240,228,.06);color:var(--paper);border-radius:99px;padding:9px 13px;font:700 14px var(--display);cursor:pointer}
+.qchip[aria-pressed="true"]{border-color:#C9F31D;background:rgba(201,243,29,.16)}
+.qchip:focus-visible{outline:3px solid #C9F31D;outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nudge{font:700 12px var(--mono);letter-spacing:.04em;color:var(--acc)}
+
 /* ---------- landing page ---------- */
 #landing{position:fixed;inset:0;z-index:100;overflow-y:auto;overflow-x:hidden;background:var(--ink);color:var(--paper);user-select:text;-webkit-user-select:text;scroll-behavior:smooth}
 #landing[hidden]{display:none}
@@ -376,6 +403,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
         <h1>Your year in data, <em>wrapped.</em></h1>
         <p class="lead">Spotify does it for your music. This does it for all the money you pour into data bundles. See what you spent, what you used, your top plans and your data personality, then share it as story-ready pictures.</p>
         <div class="ctas"><a class="lbtn" href="#how">Make my Wrapped ↓</a><button class="lbtn ghost" data-sample>Watch a sample</button></div>
+        <p class="lmeta" style="margin-top:14px"><button class="lbtn ghost" data-quick style="font-size:14px;padding:9px 15px">⚡ No backup? Try Quick mode (1 minute, works on iPhone)</button></p>
         <div class="lmeta"><span>⏱ About 3 minutes</span><span>🔒 Your texts never leave your phone</span><span>📱 Android</span></div>
       </div>
       <div class="fan" aria-hidden="true"><img alt=""><img alt=""><img alt=""></div>
@@ -406,17 +434,32 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
     <ol class="lsteps">
       <li class="lstep"><div class="n" style="background:#22D3EE">1</div><h3>Get the backup app</h3>
         <p>On your Android phone, open the <b>Play Store</b> and install <b>SMS Backup &amp; Restore</b>. It's free.</p>
+        <div class="mock" aria-hidden="true"><div class="row2"><span class="ic" style="background:rgba(255,255,255,.1)">🔍</span><span>sms backup &amp; restore</span></div>
+          <div class="row2 hl"><span class="ic" style="background:#2DD4A3;color:#04140F">↻</span><span>SMS Backup &amp; Restore</span><span class="pill2">Install</span></div></div>
         <div class="tip">Look for the icon with a green arrow. It's the one with millions of downloads.</div></li>
       <li class="lstep"><div class="n" style="background:#EC4899">2</div><h3>Back up your texts</h3>
         <ul><li>Open the app and tap <b>Set up a backup</b> (or <b>Back up</b>).</li><li>Keep <b>Messages</b> on. Turn <b>Phone calls</b> off.</li><li>Choose to save it <b>on your phone</b>.</li><li>Tap <b>Back up now</b> and wait a minute.</li></ul>
+        <div class="mock" aria-hidden="true"><div class="row2 hl"><span class="ic" style="background:#22D3EE;color:#0d0a12">💬</span><span>Messages</span><span class="tg"></span></div>
+          <div class="row2"><span class="ic" style="background:rgba(255,255,255,.1)">📞</span><span>Phone calls</span><span class="tg off"></span></div>
+          <small>SAVE TO: THIS PHONE</small><div class="cta2">Back up now</div></div>
         <div class="tip">It makes a file named like sms-20261204….xml, usually in a folder called SMSBackupRestore.</div></li>
       <li class="lstep"><div class="n" style="background:#C9F31D">3</div><h3>Pick the file here</h3>
         <p>Tap the button and choose that <b>.xml</b> file. Your Wrapped builds in a few seconds, right on your phone.</p>
+        <div class="mock" aria-hidden="true"><div class="row2"><span class="ic" style="background:rgba(255,255,255,.1)">📁</span><span>SMSBackupRestore</span></div>
+          <div class="row2 hl"><span class="ic" style="background:#C9F31D;color:#0d0a12">📄</span><span>sms-20261207….xml</span></div>
+          <div class="row2"><span class="ic" style="background:rgba(255,255,255,.1)">📄</span><span class="dim">calls-20261207….xml</span></div></div>
         <div class="simpick" role="group" aria-label="How many SIMs do you use?"><button type="button" data-sims="1" aria-pressed="true">📱 One SIM</button><button type="button" data-sims="2" aria-pressed="false">📱📱 Two SIMs</button></div>
         <p class="simnote">Two SIMs: you'll get each line's numbers and a face-off between them.</p>
         <div class="drop"><label class="lbtn lime">📂 Choose my backup file<input type="file" id="lFile" accept=".xml,text/xml,application/xml"></label></div>
         <div class="lstatus" id="lStatus" aria-live="polite"></div></li>
     </ol>
+    <details class="where"><summary>🔎 Can't find your file?</summary><ul>
+      <li>When you tap <b>Choose my backup file</b>, tap <b>☰</b> (top left) and look in <b>Downloads</b> or <b>Internal storage → SMSBackupRestore</b>.</li>
+      <li>Pick the file that starts with <b>sms-</b>. The <b>calls-</b> file is your call log and won't work.</li>
+      <li>Saved it to <b>Google Drive</b>? Open Drive, download the file to your phone first, then pick it from <b>Downloads</b>.</li>
+      <li>No file at all? Open SMS Backup &amp; Restore again and make sure the backup finished.</li>
+      <li>On iPhone, or don't want to do a backup? Try <button class="lbtn ghost" data-quick style="font-size:13px;padding:6px 12px">⚡ Quick mode</button></li>
+    </ul></details>
   </div></section>
 
   <section class="lsec"><div class="lw">
@@ -443,7 +486,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
       <div class="net">9mobile <i class="ok">✓ WORKS</i></div>
     </div>
     <div class="soonrow">
-      <div><b>⚡ Quick mode</b><span>No backup needed. Answer six quick questions and get your personality card and an estimate of your year. Works on any network and on iPhone.</span></div>
+      <div><b>⚡ Quick mode · ready now</b><span>No backup needed. Answer 7 quick questions and get your personality card and an estimate of your year. Works on any network and on iPhone.</span><button class="lbtn ghost" data-quick style="justify-self:start;font-size:14px;padding:9px 15px;margin-top:6px">Try Quick mode</button></div>
       <div><b>📸 Screenshot mode</b><span>Add one screenshot of your phone's Data usage screen to see which apps eat your data.</span></div>
     </div>
   </div></section>
@@ -458,7 +501,7 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
       <details><summary>What exactly does it read?</summary><p>Only texts about data bundles, data balance, daily usage and data loans. Chats, bank alerts and codes are skipped.</p></details>
       <details><summary>Why can't it just connect to my network?</summary><p>Networks don't offer a way for outside apps to see your purchase history. Your texts are the record you already have.</p></details>
       <details><summary>Do you track me?</summary><p>No. The site counts visits and button taps, like "a Wrapped was made", anonymously and without cookies, so we know how many people use it. Your texts, numbers and results are never sent anywhere.</p></details>
-      <details><summary>Will it work on an iPhone?</summary><p>Not yet. iPhones don't let apps export your texts. Quick mode, coming soon, will work on iPhone.</p></details>
+      <details><summary>Will it work on an iPhone?</summary><p>Exact mode needs Android, because iPhones don't let apps export your texts. <b>Quick mode works on iPhone</b>: answer 7 questions and get an estimated Wrapped.</p></details>
       <details><summary>My numbers look a bit low. Why?</summary><p>If you deleted texts or switched phones this year, the backup won't have them. Usage also only counts days your network sent a usage text.</p></details>
     </div>
     <div class="lfinal" id="lfinal">
@@ -472,6 +515,15 @@ body{font-family:var(--display);-webkit-tap-highlight-color:transparent;user-sel
 
 </head>
 <body>
+<div class="sheet fixedsheet" id="quickSheet" role="dialog" aria-modal="true" aria-labelledby="quickTitle">
+  <div class="panel">
+    <div class="top"><b id="quickTitle">Quick mode ⚡</b><button class="x" data-close aria-label="Close">×</button></div>
+    <p class="small" style="opacity:1">No backup needed. Tap your answers and get an estimated Wrapped. Works on iPhone too.</p>
+    <div class="qlist" id="qList"></div>
+    <button class="btn" id="qGo" disabled style="align-self:stretch;text-align:center">See my Quick Wrapped</button>
+    <p class="small">These numbers are estimates from your answers. For your real numbers, use your SMS backup on Android.</p>
+  </div>
+</div>
 <div class="sheet fixedsheet" id="fixSheet" role="dialog" aria-modal="true" aria-labelledby="fixTitle">
   <div class="panel">
     <div class="top"><b id="fixTitle">Numbers look wrong? 🛠</b><button class="x" data-close aria-label="Close">×</button></div>
@@ -1047,7 +1099,7 @@ function slides(){
       <div class="row in" style="--d:.4"><button class="btn" data-go="1">Start</button><button class="btn ghost" data-home>How it works</button></div>
     </div>`});
 
-  S.push({theme:'sky',card:'guess',label:'Guess my spend',quiz:1,html:`
+  if(!D.quick)S.push({theme:'sky',card:'guess',label:'Guess my spend',quiz:1,html:`
     <div class="eyebrow in">Quick question</div>
     <div class="h in" style="--d:.1">How much do you think you spent on data this year?</div>
     <div class="opts in" style="--d:.25">${quizSpend().map(opt).join('')}</div>
@@ -1055,12 +1107,12 @@ function slides(){
 
   const tc=tileColors(),tiles=THEMES.citrus.tiles;
   S.push({theme:'citrus',card:'spend',label:'Spent',dur:8000,enter:'spend',html:`
-    <div class="eyebrow in">You spent</div>
+    <div class="eyebrow in">${D.quick?'You spent about':'You spent'}</div>
     <div class="mega in" style="--d:.05;font-size:clamp(${D.spend>=1e6?56:76}px,${D.spend>=1e6?18:24}vw,108px)" data-count="spend" data-pre="₦">₦0</div>
     <div class="copy in rot" style="--d:.2" id="rot"></div>
     <div class="tiles in" style="--d:.3" aria-label="${D.buys} squares, one per bundle">${tc.map((c,i)=>`<i style="background:${tiles[c]};animation-delay:${.6+i*.008}s"></i>`).join('')}</div>
     <div class="legend in" style="--d:.4">${D.top.slice(0,3).map((t,i)=>`<span><i style="background:${tiles[i]}"></i>${esc(short(t[0]))}</span>`).join('')}<span><i style="background:${tiles[3]}"></i>everything else</span></div>
-    <p class="hint in" style="--d:.5">Each square is a bundle you bought.</p>`});
+    <p class="hint in" style="--d:.5">${D.quick?'An estimate from your answers. Each square is one bundle.':'Each square is a bundle you bought.'}</p>`});
 
   if(duel&&D.lines.length>=2){const [A,B]=duelPair(),pct=duelPct(A,B),rows=duelRows(A,B);
     const side=(L,k)=>`<div class="side"><div class="nm">${esc(L.line)}</div>${rows.map(r=>`<div class="stat"><small>${r[0]}</small><b class="${r[3]===k?'w':''}">${esc(r[k])}</b></div>`).join('')}</div>`;
@@ -1141,7 +1193,7 @@ function slides(){
     </div>
     <p class="hint in" style="--d:1;text-align:center;color:var(--ink)">Tilt or drag across the card</p>`});
 
-  S.push({theme:'lime',card:'fumes',label:'Low data',dur:9000,enter:'storm',html:`
+  if(!D.quick)S.push({theme:'lime',card:'fumes',label:'Low data',dur:9000,enter:'storm',html:`
     <div class="eyebrow in acc">Running on fumes</div>
     <div class="phone" id="phone"></div>
     <div class="counter"><span class="mega" id="lowN">0</span><span class="h" style="font-size:24px">low-data<br>warnings</span></div>
@@ -1150,7 +1202,7 @@ function slides(){
   const bm=D.months.indexOf(Math.max(...D.months)),sorted=[...D.months].sort((a,b)=>b-a);
   let lastBuyMo=lastMo;D.months.forEach((v,mm)=>{if(v>0&&mm>lastBuyMo)lastBuyMo=mm});
   const mmax=Math.max(1,...D.months),second=D.months.indexOf(sorted[1]);
-  S.push({theme:'tangerine',card:'months',label:'Months',dur:8000,enter:'eq',html:`
+  if(!D.quick)S.push({theme:'tangerine',card:'months',label:'Months',dur:8000,enter:'eq',html:`
     <div class="eyebrow in">Month by month</div>
     <div class="h in" style="--d:.05">${MONF[bm]} was your most expensive month.</div>
     <div class="eq" id="eq">${D.months.slice(0,lastBuyMo+1).map((v,mm)=>`<div class="${mm===bm?'hi':''}"><span class="v">₦${N(v/1000)}k</span><span data-h="${v/mmax*100}"></span><em>${MON[mm][0]}</em></div>`).join('')}</div>
@@ -1171,7 +1223,7 @@ function slides(){
   else{gh=cv<pv?(cv===0?'You stopped borrowing data.':'You borrowed less data.'):cv>pv?`You leaned on ${XT()?'XtraTime':'loans'} more.`:'Same borrowing as last year.';
     gvv=`<span class="mega old">${pv}</span><span class="mega" style="font-size:44px;padding-bottom:12px">→</span><span class="mega">${cv}</span>`;
     gc=`${XT()?'XtraTime data':'Data'} loans: ${pv} in ${y-1}, ${cv} this year. That's <b>₦${N(D.borrowAmt)}</b> repaid, against ₦${N(D.prevBorrowAmt)} last year.`}
-  S.push({theme:'absinthe',card:'glow',label:'Glow-up',dur:8000,enter:'dots',html:`
+  if(!D.quick)S.push({theme:'absinthe',card:'glow',label:'Glow-up',dur:8000,enter:'dots',html:`
     <div class="eyebrow in">${pv!=null&&cv<pv?'The glow-up':'Borrowing'}</div>
     <div class="h in" style="--d:.05">${gh}</div>
     <div class="vs in" style="--d:.15">${gvv}</div>
@@ -1179,7 +1231,7 @@ function slides(){
     <p class="copy in" style="--d:.4">${gc}</p>`});
 
   const bt=THEMES.lagoon.tiles;
-  S.push({theme:'lagoon',card:'bits',label:'Little things',dur:7000,html:`
+  if(!D.quick)S.push({theme:'lagoon',card:'bits',label:'Little things',dur:7000,html:`
     <div class="eyebrow in acc">Bits and pieces</div>
     <div class="h in" style="--d:.05">The little things</div>
     <div class="bits">
@@ -1203,17 +1255,24 @@ function slides(){
         <div class="h" style="margin-top:14px;font-size:40px">${esc(P.name)}</div>
       </div>
       <div class="grid">
-        <div><div class="lab">Spent</div><div class="val">₦${N(D.spend)}</div></div>
+        ${D.quick?`<div><div class="lab">Spent (about)</div><div class="val">₦${N(D.spend)}</div></div>
+        <div><div class="lab">Bundles</div><div class="val">${N(D.buys)}</div></div>
+        <div class="wide"><div class="lab">Usual plan</div><ol><li>${esc(D.top[0][0])}</li></ol></div>
+        <div><div class="lab">Runs out</div><div class="val">${esc(D.runLabel)}</div></div>
+        <div><div class="lab">Peak hour</div><div class="val">${hr(D.peak)}</div></div>
+        <div class="wide"><div class="lab">Network</div><div class="val" style="font-size:20px">${esc(D.nets.join(' + '))} · Quick mode</div></div>`:`<div><div class="lab">Spent</div><div class="val">₦${N(D.spend)}</div></div>
         <div><div class="lab">${D.reported>=7?'Used':'Data bought'}</div><div class="val">${D.reported>=7?D.usedGB+' GB':D.boughtGB!=null?D.boughtGB+' GB':'–'}</div></div>
         <div class="wide"><div class="lab">Top bundles</div><ol>${D.top.slice(0,3).map((t,k)=>`<li><span>0${k+1}</span>${esc(t[0])}</li>`).join('')}</ol></div>
         <div><div class="lab">Biggest day</div><div class="val">${td?td.d+' '+MON[td.mo]:'–'}</div></div>
         <div><div class="lab">Biggest month</div><div class="val">${MONF[bm]}</div></div>
         <div><div class="lab">Low-data texts</div><div class="val">${N(D.low)}</div></div>
-        <div><div class="lab">Peak hour</div><div class="val">${hr(D.peak)}</div></div>
+        <div><div class="lab">Peak hour</div><div class="val">${hr(D.peak)}</div></div>`}
       </div>
     </div>
     <div class="row in" style="--d:.3">
+      <span class="nudge" style="flex-basis:100%">👇 Most people share this card. Or save your whole Wrapped as a video.</span>
       <button class="btn" data-share style="background:var(--acc);color:var(--accOn)">Share my Wrapped</button>
+      <button class="btn" data-video style="background:#fff;color:#14002E">🎬 Save as video</button>
       ${canTwin()?'<button class="btn ghost" data-twin>👯 Find my data twin</button>':''}
       ${mine&&DIAG?'<button class="btn ghost" data-fix style="font-size:14px;padding:10px 16px">🛠 Numbers look wrong?</button>':''}
       <button class="btn ghost" data-invite>💌 Invite friends</button>
@@ -1323,6 +1382,7 @@ stage.addEventListener('pointerup',e=>{
  if(e.target.closest('[data-mine]'))return openSheet('mineSheet');
  if(e.target.closest('[data-home]'))return goHome();
  if(e.target.closest('[data-twin]'))return openTwin();
+ if(e.target.closest('[data-video]')){openShare('summary');setTimeout(makeVideo,300);return}
  if(e.target.closest('[data-fix],#fixBtn')){$('headsUp').hidden=true;return openFix()}
  if(e.target.closest('#headsX')){$('headsUp').hidden=true;return}
  if(e.target.closest('#headsUp'))return;
@@ -1434,7 +1494,7 @@ const DRAW={
  bits(x){const t=frameCard(x,'lagoon'),bt=t.tiles;eyebrow(x,'Bits and pieces',400,t.acc);x.fillStyle=t.fg;font(x,800,120,DISP);x.fillText('The little things',76,540);
   [D.beeps?[D.beeps,'flash calls with MTN Beep. Call me back, abeg.',bt[0]]:[D.borrowN,'data loans. Pay me back, abeg.',bt[0]],[D.gotShare,'times someone shared their data with me',bt[3]],D.points?[N(D.points),'Pulse points earned',bt[1]]:[D.out,'times I ran out of data completely',bt[1]],[D.airtimeN,`airtime top-ups worth ₦${N(D.airtime)}`,bt[2]]].forEach(([n,l,c],i)=>{
    const X=80+(i%2)*470,Y=640+Math.floor(i/2)*500;x.fillStyle=c;rr(x,X,Y,450,470,44);x.fill();x.fillStyle=INK;font(x,800,150,DISP);x.fillText(n,X+40,Y+170);font(x,600,42,DISP);wrap(x,l,X+40,Y+250,370,54)});footer(x,t)},
- spend(x){const t=frameCard(x,'citrus');eyebrow(x,'I spent',400,t.fg);
+ spend(x){const t=frameCard(x,'citrus');eyebrow(x,D.quick?'I spent about':'I spent',400,t.fg);
   const tx='₦'+N(D.spend);fit(x,800,tx,280,920);x.fillText(tx,74,640);
   font(x,800,84,DISP);x.fillText(`on data in ${D.year}`,80,760);
   const tc=tileColors(),n=Math.min(tc.length,400),cw=Math.floor((920-19*8)/20);
@@ -1481,6 +1541,9 @@ const DRAW={
   const words=P.name.split(' ');let yy=530;const half=Math.ceil(words.length/2);
   [words.slice(0,half).join(' '),words.slice(half).join(' ')].filter(Boolean).forEach(l=>{fit(x,800,l,150,880);x.fillText(l,76,yy);yy+=140});
   const cell=(lab,val,X,Y,w=400)=>{x.fillStyle=t.acc;font(x,700,26,MONO);x.fillText(lab.toUpperCase(),X,Y);x.fillStyle='#fff';fit(x,800,val,74,w);x.fillText(val,X,Y+80)};
+  if(D.quick){yy+=30;cell('Spent (about)','₦'+N(D.spend),100,yy);cell('Bundles',N(D.buys),560,yy);yy+=180;
+    x.fillStyle=t.acc;font(x,700,26,MONO);x.fillText('USUAL PLAN',100,yy);x.fillStyle='#fff';fit(x,800,D.top[0][0],60,820);x.fillText(D.top[0][0],100,yy+80);yy+=200;
+    cell('Runs out',D.runLabel,100,yy);cell('Peak hour',hr(D.peak),560,yy);yy+=180;cell('Network',D.nets.join(' + '),100,yy,820);footer(x,t);return}
   yy+=30;cell('Spent','₦'+N(D.spend),100,yy);cell(D.reported>=7?'Used':'Data bought',D.reported>=7?D.usedGB+' GB':D.boughtGB!=null?D.boughtGB+' GB':'–',560,yy);yy+=180;
   x.fillStyle=t.acc;font(x,700,26,MONO);x.fillText('TOP BUNDLES',100,yy);x.fillStyle='#fff';
   D.top.slice(0,3).forEach((tp,i)=>{font(x,700,26,MONO);x.globalAlpha=.6;x.fillText('0'+(i+1),100,yy+70+i*66);x.globalAlpha=1;fit(x,700,tp[0],46,780);x.fillText(tp[0],170,yy+70+i*66)});
@@ -1600,15 +1663,47 @@ async function makeVideo(){const st=$('shareStatus'),btn=$('saveVideo');
   finally{btn.disabled=false}}
 $('saveVideo').addEventListener('click',makeVideo);
 
+/* ---------- quick mode: an estimated Wrapped from 7 answers ---------- */
+const QS=[
+  {k:'nets',q:'Which network(s)?',multi:1,o:[['MTN','MTN'],['Airtel','Airtel'],['Glo','Glo'],['9mobile','9mobile']]},
+  {k:'plan',q:'What plan do you usually buy?',o:[['daily','Daily'],['two','2-Day'],['weekly','Weekly'],['monthly','Monthly']]},
+  {k:'price',q:'How much is that plan?',o:[[200,'₦100–300'],[750,'₦500–1,000'],[1500,'₦1,000–2,000'],[3500,'₦2,000–5,000'],[7000,'Over ₦5,000']]},
+  {k:'freq',q:'How often do you buy data?',o:[[6,'Almost every day'],[3.5,'3–4 times a week'],[1,'Once a week'],[.5,'Every 2 weeks'],[.25,'Once a month']]},
+  {k:'hour',q:'When do you usually buy?',o:[[9,'Morning'],[14,'Afternoon'],[19,'Evening'],[1,'After midnight 🌙']]},
+  {k:'run',q:'How often does your data run out?',o:[[0,'Rarely'],[1,'Sometimes'],[2,'All the time 😭']]},
+  {k:'borrow',q:'Do you borrow data?',o:[[0,'Never'],[1,'Sometimes'],[2,'Always']]}];
+const QA={nets:[]};
+$('qList').innerHTML=QS.map((g,gi)=>`<div class="qgrp" role="group" aria-label="${esc(g.q)}"><b>${esc(g.q)}</b><div class="qchips">${g.o.map((o,oi)=>`<button type="button" class="qchip" data-g="${gi}" data-o="${oi}" aria-pressed="false">${esc(o[1])}</button>`).join('')}</div></div>`).join('');
+$('qList').addEventListener('click',e=>{const b=e.target.closest('.qchip');if(!b)return;const g=QS[+b.dataset.g],v=g.o[+b.dataset.o][0];
+  if(g.multi){const i=QA.nets.indexOf(v);i>=0?QA.nets.splice(i,1):QA.nets.push(v);b.setAttribute('aria-pressed',i<0)}
+  else{QA[g.k]=v;b.parentNode.querySelectorAll('.qchip').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  $('qGo').disabled=!(QA.nets.length&&QS.every(q=>q.multi||QA[q.k]!=null))});
+function quickD(a){const now=new Date(),Y=now.getFullYear(),mo=now.getMonth(),days=Math.max(7,Math.round((Date.now()-Date.UTC(Y,0,1))/864e5));
+  const buys=Math.max(1,Math.round(a.freq*days/7)),spend=Math.round(a.price*buys/50)*50;
+  const label={daily:'Daily Plan',two:'2-Day Plan',weekly:'Weekly Plan',monthly:'Monthly Plan'}[a.plan],kinds={two:0,daily:0,weekly:0,monthly:0,other:0};kinds[a.plan]=buys;
+  const hours=Array(24).fill(0);hours[a.hour]=buys;const months=Array(12).fill(0);for(let m=0;m<=mo;m++)months[m]=Math.round(spend/(mo+1));
+  return {quick:1,year:Y,days,spend,buys,boughtGB:null,usedGB:0,reported:0,avgDayMB:0,usage:[],months,monthsGB:Array(12).fill(0),hours,peak:a.hour,wave:a.hour,night:a.hour<5?buys:0,wdAvg:Array(7).fill(0),
+    top:[[`₦${N(a.price)} ${label}`,buys,spend]],kinds,avgValid:{daily:1,two:2,weekly:7,monthly:30}[a.plan],topDay:null,quiet:null,over2:0,streak:{len:0},first:null,
+    borrowN:Math.round([0,1,4][a.borrow]*(mo+1)),borrowAmt:0,prevBorrowN:null,prevBorrowAmt:null,low:Math.round([.1,.6,1.3][a.run]*days),out:[0,Math.round(days/30),Math.round(days/7)][a.run],
+    beeps:0,points:0,gotShare:0,airtimeN:0,airtime:0,sms:[],nets:a.nets.slice(),runLabel:['Rarely','Sometimes','All the time'][a.run],
+    lines:a.nets.map(n=>({line:n,net:n,spend:0,buys:0,boughtGB:null,usedGB:0,top:null,topN:0,borrowN:0,night:0,low:0}))}}
+$('qGo').addEventListener('click',()=>{D=quickD(QA);mine=true;duel=false;DIAG=null;track('quick-made');closeSheets();build();openStory(1)});
+document.addEventListener('click',e=>{if(e.target.closest('#landing [data-quick]')){e.preventDefault();track('quick-opened');openSheet('quickSheet')}});
+
 /* ---------- make yours ---------- */
 let SIMS=1;
 document.querySelectorAll('[data-sims]').forEach(b=>b.addEventListener('click',()=>{SIMS=+b.dataset.sims;document.querySelectorAll('[data-sims]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
 function readBackup(f,st,done){if(!f)return;track('file-picked');st.textContent='Reading your texts…';
   const rd=new FileReader();rd.onerror=()=>st.textContent="Couldn't open that file. Try picking it again.";
-  rd.onload=()=>setTimeout(()=>{let r;try{r=WrapCore.fromXml(String(rd.result))}catch{r={error:'bad'}}
-    if(r.error)track('file-error-'+(r.error==='bad'?'empty':r.error));
-    if(r.error==='empty'||r.error==='bad'){st.textContent="That doesn't look like an SMS Backup & Restore file. Pick the .xml backup of your messages.";return}
-    if(r.error||(!r.data.buys&&!r.data.reported)){st.textContent=`Read ${N(r.count)} texts but found no data bundle texts from any network. Make sure the backup is from the phone your SIM is in.`;return}
+  const quickBtn='<br><button class="lbtn ghost" data-quick type="button">⚡ Try Quick mode instead</button>';
+  const fail=(kind,html)=>{track('file-error-'+kind);st.innerHTML=html+quickBtn};
+  rd.onload=()=>setTimeout(()=>{const txt=String(rd.result||''),nm=esc(f.name||'that file');
+    if(/<calls[\s>]/.test(txt.slice(0,3000)))return fail('calls',`That's your <b>call log</b> backup (${nm}). Pick the file that starts with <b>sms-</b> instead.`);
+    if(!/<smses[\s>]/.test(txt.slice(0,5000)))return fail('notsms',/\.(jpe?g|png|pdf|mp4|zip|vcf|json|txt)$/i.test(f.name||'')?`That's ${nm}, not a backup file. Pick the file that starts with <b>sms-</b> and ends in <b>.xml</b>.`:`${nm} isn't an SMS Backup &amp; Restore file. Pick the one that starts with <b>sms-</b> and ends in <b>.xml</b>.`);
+    if(/<smses[^>]*count="0"/.test(txt.slice(0,5000)))return fail('emptybackup','This backup has <b>no texts</b> in it. Open SMS Backup &amp; Restore, make sure <b>Messages</b> is switched on, and back up again.');
+    let r;try{r=WrapCore.fromXml(txt)}catch{r={error:'bad'}}
+    if(r.error==='empty'||r.error==='bad')return fail('empty',"We couldn't read any texts from that file. Pick the <b>sms-….xml</b> backup of your messages.");
+    if(r.error||(!r.data.buys&&!r.data.reported))return fail('nodata',`We read ${N(r.count)} texts but none from a network about data bundles. Make sure the backup is from <b>the phone your SIM is in</b>, and that your network texts weren't deleted.`);
     DIAG=r.diag||null;
     const go=(data,isDuel)=>{track('wrapped-made');if(isDuel)track('two-sim-faceoff');D=data;mine=true;duel=isDuel;st.textContent=`Found ${N(r.count)} texts. Building your Wrapped…`;
       setTimeout(()=>{done();closeSheets();build();openStory(1);st.textContent=''},500)};
